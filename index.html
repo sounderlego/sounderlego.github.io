@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>sounder's Lego World</title><meta name="description" content="매일 아침 바뀌는 레고 뉴스, 공홈 행사, 쿠팡 할인 베스트 5와 미니피겨 상자 스캐너">
 <meta property="og:title" content="sounder's Lego World | 매일 아침 레고 뉴스와 할인"><meta property="og:description" content="매일 아침 바뀌는 레고 뉴스와 할인 정보"><meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"><link rel="stylesheet" href="style.css?v=5"></head><body>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"><link rel="stylesheet" href="style.css?v=6"></head><body>
 <header class="top"><div><h1 class="brand" id="brand"></h1><nav class="wide" id="wide" aria-label="주요 메뉴"></nav><span class="sub" id="date"></span></div></header>
 <main id="main">
 <section id="news"><h2>레고 뉴스</h2><div id="newsbox"><p class="sub">불러오는 중이에요.</p></div><button class="btn" id="older" hidden></button><div id="oldbox" hidden></div></section>
@@ -12,9 +12,9 @@
 <section id="scan" class="scan"><svg viewBox="0 0 12 12" aria-hidden="true"><path fill="#14213a" d="M0 0h1v12H0zM1 11h11v1H1zM2 0h1v1H2zM4 0h1v1H4zM6 0h1v1H6zM8 0h1v1H8zM10 0h1v1h-1zM11 1h1v1h-1zM11 3h1v1h-1zM11 5h1v1h-1zM11 7h1v1h-1zM11 9h1v1h-1zM2 2h2v1H2zM5 2h1v2H5zM7 2h3v1H7zM3 4h1v2H3zM6 5h2v1H6zM9 4h1v2H9zM2 7h3v1H2zM6 7h1v2H6zM8 7h2v1H8zM3 9h2v1H3zM8 9h1v1H8z"/></svg>
 <div><h2>미니피겨 상자, 열기 전에 확인하세요</h2><p>바닥의 네모 코드를 찍으면 안에 든 피겨를 알려줘요.</p></div><a class="btn" id="scanbtn">상자 찍기</a><div class="how" id="how" hidden><b>앱을 받고 있어요</b><ol><li>받은 minifig-scanner.zip을 열어 압축을 풀어요.</li><li>안에 든 minifig-scanner.apk를 눌러 설치해요.</li><li>"출처를 알 수 없는 앱" 안내가 나오면 허용해요.</li></ol></div><a class="plain" id="webscan">설치 없이 웹으로 찍기</a></section>
 <footer class="foot" id="foot"><button class="btn" id="edit" aria-expanded="false">화면 순서 바꾸기</button><div class="box" id="editor" hidden><ul class="order" id="order"></ul><button class="btn" id="reset">처음 순서로</button></div>
-<p>팬이 만든 페이지로 레고 그룹과 관련이 없습니다. LEGO®는 레고 그룹의 상표입니다.</p></footer>
+<p>팬이 만든 페이지로 레고 그룹과 관련이 없습니다. LEGO®는 레고 그룹의 상표입니다.</p><button type="button" class="share" id="adminlink" hidden style="align-self:flex-start">관리자 로그인</button></footer>
 </main><nav class="tabs" id="tabs" aria-label="하단 메뉴"></nav>
-<script src="art.js?v=5"></script><script src="common.js?v=5"></script><script>
+<script src="art.js?v=6"></script><script src="common.js?v=6"></script><script src="settings.js?v=6"></script><script>
 $("brand").textContent = document.title = SITE.name;
 $("date").textContent = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short", timeZone: "Asia/Seoul" });
 $("store").href = SITE.store; $("webscan").href = SITE.scanner;
@@ -49,7 +49,8 @@ arrange();
 
 /* ----- 내용 채우기: 한 칸이 실패해도 나머지는 보임 ----- */
 const fail = id => () => $(id).replaceChildren(el("p", { className: "sub" }, "불러오지 못했어요. 잠시 뒤에 다시 열어주세요."));
-load("news").then(d => {
+Promise.all([load("news"), loadSettings]).then(([d, set]) => {
+  d.items = d.items.filter(n => !set.hidden.includes(n.id));
   const [a = [], b] = pickNews(d.items);
   if (!a.length) return $("newsbox").replaceChildren(el("p", { className: "sub" }, "새 소식을 준비하고 있어요."));
   const n = a[0];
@@ -60,7 +61,8 @@ load("news").then(d => {
 }).catch(fail("newsbox"));
 /* 운영자가 img/urls.txt에 적은 이미지 주소 */
 const urls = fetch("img/urls.txt?t=" + Math.floor(Date.now() / 6e4)).then(r => r.ok ? r.text() : "").catch(() => "").then(t => Object.fromEntries(t.split("\n").map(l => l.trim().split(/\s+/)).filter(p => p[0] && p[0][0] !== "#" && https(p[1]))));
-Promise.all([load("offers"), urls]).then(([d, urls]) => {
+Promise.all([load("offers"), urls, loadSettings]).then(([d, urls, set]) => {
+  d.items = d.items.filter(o => !set.hidden.includes(o.id));
   const t = today(), live = d.items.filter(o => (!o.until || o.until >= t) && (!o.from || o.from <= t)).sort((a, b) => (a.until || "9") < (b.until || "9") ? -1 : 1);
   $("offerbox").replaceChildren(...live.map(o => {
     const left = o.until ? Math.round((Date.parse(o.until) - Date.parse(t)) / 864e5) : null;
@@ -69,7 +71,7 @@ Promise.all([load("offers"), urls]).then(([d, urls]) => {
     {
       pic.style.background = art.bg; pic.innerHTML = art.svg;
       /* 운영자가 적은 주소나 img 폴더에 올린 사진(예: img/50029.png)이 있으면 그림 대신 보여줌 */
-      const tries = [urls[o.id], o.img].filter(https).concat(["png", "jpg", "webp"].map(k => `img/${o.id}.${k}`)), own = new Image(); own.alt = "";
+      const tries = [set.images[o.id], urls[o.id], o.img].filter(https).concat(["png", "jpg", "webp"].map(k => `img/${o.id}.${k}`)), own = new Image(); own.alt = "";
       own.onload = () => { pic.style.background = "#fff"; pic.replaceChildren(own); };
       own.onerror = () => { const u = tries.shift(); if (u) own.src = u; }; own.onerror();
     }
