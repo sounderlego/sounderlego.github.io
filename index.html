@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sounder's Lego World</title><meta name="description" content="매일 아침 바뀌는 레고 뉴스, 공홈 행사, 쿠팡 할인 베스트 5와 미니피겨 상자 스캐너">
+<meta property="og:title" content="sounder's Lego World | 매일 아침 레고 뉴스와 할인"><meta property="og:description" content="매일 아침 바뀌는 레고 뉴스와 할인 정보"><meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><div><h1 class="brand" id="brand"></h1><nav class="wide" id="wide" aria-label="주요 메뉴"></nav><span class="sub" id="date"></span></div></header>
+<main id="main">
+<section id="news"><h2>레고 뉴스</h2><div id="newsbox"><p class="sub">불러오는 중이에요.</p></div><button class="btn" id="older" hidden></button><div id="oldbox" hidden></div></section>
+<section id="offers"><h2>레고 공홈 행사</h2><div class="offers" id="offerbox"></div><div id="shopbtn"></div><p class="aff note">*해당링크를 통해 구매시 채널에 수익이 발생합니다. (구매자 추가 비용 없음)</p></section>
+<section id="deals"><h2>오늘의 쿠팡 레고 할인 베스트 5</h2><a class="btn" id="store" target="_blank" rel="sponsored noopener">할인 제품 전체 보기 (제휴)</a>
+<div class="aff note"><p>*해당링크를 통해 구매시 채널에 수익이 발생합니다. (구매자 추가 비용 없음)</p><p class="std">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div><p class="sub" id="checked"></p><div class="deals" id="dealbox"></div></section>
+<section id="scan" class="scan"><svg viewBox="0 0 12 12" aria-hidden="true"><path fill="#14213a" d="M0 0h1v12H0zM1 11h11v1H1zM2 0h1v1H2zM4 0h1v1H4zM6 0h1v1H6zM8 0h1v1H8zM10 0h1v1h-1zM11 1h1v1h-1zM11 3h1v1h-1zM11 5h1v1h-1zM11 7h1v1h-1zM11 9h1v1h-1zM2 2h2v1H2zM5 2h1v2H5zM7 2h3v1H7zM3 4h1v2H3zM6 5h2v1H6zM9 4h1v2H9zM2 7h3v1H2zM6 7h1v2H6zM8 7h2v1H8zM3 9h2v1H3zM8 9h1v1H8z"/></svg>
+<div><h2>미니피겨 상자, 열기 전에 확인하세요</h2><p>바닥의 네모 코드를 찍으면 안에 든 피겨를 알려줘요.</p></div><a class="btn" id="scanbtn">상자 찍기</a><div class="how" id="how" hidden><b>앱을 받고 있어요</b><ol><li>받은 minifig-scanner.zip을 열어 압축을 풀어요.</li><li>안에 든 minifig-scanner.apk를 눌러 설치해요.</li><li>"출처를 알 수 없는 앱" 안내가 나오면 허용해요.</li></ol></div><a class="plain" id="webscan">설치 없이 웹으로 찍기</a></section>
+<footer class="foot" id="foot"><button class="btn" id="edit" aria-expanded="false">화면 순서 바꾸기</button><div class="box" id="editor" hidden><ul class="order" id="order"></ul><button class="btn" id="reset">처음 순서로</button></div>
+<p>팬이 만든 페이지로 레고 그룹과 관련이 없습니다. LEGO®는 레고 그룹의 상표입니다.</p></footer>
+</main><nav class="tabs" id="tabs" aria-label="하단 메뉴"></nav>
+<script src="art.js"></script><script src="common.js"></script><script>
+$("brand").textContent = document.title = SITE.name;
+$("date").textContent = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short", timeZone: "Asia/Seoul" });
+$("store").href = SITE.store; $("webscan").href = SITE.scanner;
+/* 안드로이드는 앱 받기, 그 밖의 기기는 웹 스캐너 */
+if (/Android/i.test(navigator.userAgent)) { $("scanbtn").href = SITE.app; $("scanbtn").download = ""; $("scanbtn").textContent = "상자 찍기 (앱 받기, 약 9MB)"; $("scanbtn").addEventListener("click", () => { $("how").hidden = false; }); }
+else { $("scanbtn").href = SITE.scanner; $("webscan").hidden = true; }
+$("shopbtn").append(shop("https://www.lego.com/ko-kr", "HOME", "레고 공홈 바로가기 (제휴)"));
+
+/* ----- 섹션 순서 (이 기기에만 저장) ----- */
+const SEC = { news: ["뉴스", "M4 5h16v14H4zM8 9h8M8 12h8M8 15h5"], offers: ["공홈 행사", "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-5 0-5-4-2.5-4S12 7 12 7s0-4 2.5-4S17 7 12 7z"], deals: ["할인", "M4 4h8l8 8-8 8-8-8zM8 8h.01"], scan: ["스캐너", "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9h6v6H9z"] };
+const first = () => Object.keys(SEC).map(id => ({ id, on: true }));
+let order = first();
+try { const s = JSON.parse(localStorage.getItem("bh-order")); if (Array.isArray(s)) { order = s.filter(x => SEC[x.id]).map(x => ({ id: x.id, on: x.on !== false })); for (const f of first()) if (!order.some(x => x.id === f.id)) order.push(f); } } catch {}
+function arrange(save) {
+  if (save) try { localStorage.setItem("bh-order", JSON.stringify(order)); } catch {}
+  for (const x of order) { $("main").insertBefore($(x.id), $("foot")); $(x.id).hidden = !x.on; }
+  const on = order.filter(x => x.on);
+  $("tabs").replaceChildren(...on.map(x => { const a = el("a", { href: "#" + x.id }); a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SEC[x.id][1]}"/></svg>`; a.append(SEC[x.id][0]); return a; }));
+  $("wide").replaceChildren(...on.map(x => el("a", { href: "#" + x.id }, SEC[x.id][0])));
+  $("order").replaceChildren(...order.map((x, i) => {
+    const name = SEC[x.id][0], b = (t, label, off, fn) => { const k = el("button", { type: "button", disabled: off, onclick: () => { fn(); arrange(true); } }, t); k.setAttribute("aria-label", `${name} ${label}`); return k; };
+    const swap = j => () => { [order[i], order[j]] = [order[j], order[i]]; };
+    return el("li", {}, el("span", { className: x.on ? "" : "off" }, name), b("▲", "위로", i === 0, swap(i - 1)), b("▼", "아래로", i === order.length - 1, swap(i + 1)), b(x.on ? "숨기기" : "보이기", x.on ? "숨기기" : "보이기", x.on && on.length === 1, () => { x.on = !x.on; }));
+  }));
+  mark();
+}
+function mark() { let cur = ""; for (const x of order) if (x.on && $(x.id).getBoundingClientRect().top < innerHeight * .4) cur = x.id; cur ||= order.find(x => x.on).id; for (const a of $("tabs").children) a.classList.toggle("on", a.hash === "#" + cur); }
+addEventListener("scroll", mark, { passive: true });
+$("edit").onclick = () => { const o = $("editor").hidden; $("editor").hidden = !o; $("edit").setAttribute("aria-expanded", o); };
+$("reset").onclick = () => { order = first(); arrange(true); };
+arrange();
+
+/* ----- 내용 채우기: 한 칸이 실패해도 나머지는 보임 ----- */
+const fail = id => () => $(id).replaceChildren(el("p", { className: "sub" }, "불러오지 못했어요. 잠시 뒤에 다시 열어주세요."));
+load("news").then(d => {
+  const [a = [], b] = pickNews(d.items);
+  if (!a.length) return $("newsbox").replaceChildren(el("p", { className: "sub" }, "새 소식을 준비하고 있어요."));
+  const n = a[0];
+  $("newsbox").className = "newsgrid";
+  $("newsbox").replaceChildren(el("a", { className: "lead box", href: "news.html?id=" + encodeURIComponent(n.id) }, cover(n), el("div", {}, el("div", { className: "sub" }, `${KIND[n.kind][0]} · ${md(n.posted)}`), el("h3", {}, n.title), el("p", {}, n.lead))), el("div", {}, ...a.slice(1).map(newsRow)));
+  if (b?.length) { $("older").hidden = false; $("older").textContent = `어제 뉴스 ${b.length}개 보기`; $("oldbox").append(...b.map(newsRow)); $("older").onclick = () => { $("oldbox").hidden = false; $("older").hidden = true; }; }
+  mark();
+}).catch(fail("newsbox"));
+load("offers").then(d => {
+  const t = today(), live = d.items.filter(o => (!o.until || o.until >= t) && (!o.from || o.from <= t)).sort((a, b) => (a.until || "9") < (b.until || "9") ? -1 : 1);
+  $("offerbox").replaceChildren(...live.map(o => {
+    const left = o.until ? Math.round((Date.parse(o.until) - Date.parse(t)) / 864e5) : null;
+    const a = shop(o.url, o.id, "", "box offer");
+    a.append(el("div", { className: "when" + (left !== null && left <= 14 ? " soon" : "") }, "마감", el("b", {}, left === null ? "없음" : left === 0 ? "오늘" : left <= 14 ? `${left}일 전` : o.until.slice(5).split("-").map(Number).join("."))), el("div", {}, el("h3", {}, o.title), el("p", {}, o.how)));
+    return a;
+  }));
+  if (!live.length) $("offerbox").append(el("p", { className: "sub" }, "지금 진행 중인 행사가 없어요."));
+}).catch(fail("offerbox"));
+load("deals").then(d => {
+  const at = new Date(d.checked), old = Date.now() - at > 864e5;
+  const when = at.toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" });
+  $("checked").textContent = `${when}에 확인한 가격이에요. ` + (old ? "하루가 지나서 가격이 바뀌었을 수 있어요." : "쿠팡에서 바뀔 수 있어요.");
+  $("dealbox").replaceChildren(...d.items.filter(x => https(x.url)).slice(0, 5).map((x, i) => el("a", { className: "box deal" + (i ? "" : " first"), href: x.url, target: "_blank", rel: "sponsored noopener" },
+    https(x.img) ? el("img", { src: x.img, alt: "", loading: "lazy" }) : "", el("div", { className: "rate" }, `${x.rate}%`), el("h3", {}, x.name), el("div", { className: "sub" }, x.set), el("div", { className: "price" }, `${x.price.toLocaleString("ko-KR")}원`), x.coupon ? el("div", { className: "sub" }, "쿠폰 적용 시") : "")));
+}).catch(fail("dealbox"));
+</script></body></html>

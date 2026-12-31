@@ -1,0 +1,29 @@
+{
+  "checked": "2027-01-01",
+  "items": [
+    {
+      "id": "5011332",
+      "title": "페어 카드 게임 증정",
+      "how": "시티, 프렌즈, 닌자고 등 행사 제품 99,000원 이상 구매",
+      "from": "2027-01-01",
+      "until": "2027-01-10",
+      "url": "https://www.lego.com/ko-kr/product/5011332"
+    },
+    {
+      "id": "40768",
+      "title": "스타트렉 셔틀포드 증정",
+      "how": "U.S.S. 엔터프라이즈(10356) 구매",
+      "from": "",
+      "until": "2027-06-30",
+      "url": "https://www.lego.com/ko-kr/product/40768"
+    },
+    {
+      "id": "SHIP",
+      "title": "무료 배송",
+      "how": "온라인 60,000원 이상 주문",
+      "from": "",
+      "until": "",
+      "url": "https://www.lego.com/ko-kr/page/lego-offers-promotions"
+    }
+  ]
+}
