@@ -45,3 +45,4 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 .deal.first{flex-direction:row;align-items:center;gap:16px}.deal.first img{width:42%;max-width:240px;flex:none;margin:0}.first .price{margin-top:0}
 .deal img.banner{clip-path:inset(0 2.5%)}
 @media(min-width:820px){.deal.first{flex-direction:column;align-items:stretch;justify-content:center;gap:14px}.deal.first img{width:100%;max-width:340px;align-self:center}.deal.first .info{flex:none}}
+.offer .worth{color:var(--red);font-weight:600;font-size:14px}

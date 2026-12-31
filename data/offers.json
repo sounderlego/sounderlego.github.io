@@ -2,20 +2,31 @@
   "checked": "2027-01-01",
   "items": [
     {
+      "id": "50029",
+      "title": "티켓 부스 증정",
+      "how": "온라인 266,000원 이상 구매 (페라리 F80, 새로운 희망 포스터 금액은 제외)",
+      "from": "2027-01-01",
+      "until": "2027-01-10",
+      "url": "https://www.lego.com/ko-kr/product/50029",
+      "worth": 36900
+    },
+    {
       "id": "5011332",
-      "title": "페어 카드 게임 증정",
+      "title": "페어 카드 게임 여행용 세트 증정",
       "how": "시티, 프렌즈, 닌자고 등 행사 제품 99,000원 이상 구매",
       "from": "2027-01-01",
       "until": "2027-01-10",
-      "url": "https://www.lego.com/ko-kr/product/5011332"
+      "url": "https://www.lego.com/ko-kr/product/5011332",
+      "worth": 19900
     },
     {
       "id": "40768",
-      "title": "스타트렉 셔틀포드 증정",
+      "title": "스타트렉 15형 셔틀포드 증정",
       "how": "U.S.S. 엔터프라이즈(10356) 구매",
       "from": "",
       "until": "2027-06-30",
-      "url": "https://www.lego.com/ko-kr/product/40768"
+      "url": "https://www.lego.com/ko-kr/product/40768",
+      "worth": 36900
     },
     {
       "id": "SHIP",
