@@ -8,7 +8,8 @@
       "price": 62500,
       "coupon": false,
       "url": "https://link.coupang.com/a/jiEn9SHtEy",
-      "img": "https://image8.coupangcdn.com/image/affiliate/banner/a9d0b25dd1a5507b61a61e5c5b29e4f0@2x.jpg"
+      "img": "https://image8.coupangcdn.com/image/affiliate/banner/a9d0b25dd1a5507b61a61e5c5b29e4f0@2x.jpg",
+      "prev": 62500
     },
     {
       "rate": 35,
@@ -17,7 +18,8 @@
       "price": 13460,
       "coupon": false,
       "url": "https://link.coupang.com/a/jUPaV9M8dw",
-      "img": "https://image11.coupangcdn.com/image/affiliate/banner/8f0a3ca7c7a2f2bf8f2ff627f2df7fa3@2x.jpg"
+      "img": "https://image11.coupangcdn.com/image/affiliate/banner/8f0a3ca7c7a2f2bf8f2ff627f2df7fa3@2x.jpg",
+      "prev": 13460
     },
     {
       "rate": 35,
@@ -26,7 +28,8 @@
       "price": 28400,
       "coupon": false,
       "url": "https://link.coupang.com/a/jAT9huX7VA",
-      "img": "https://image4.coupangcdn.com/image/affiliate/banner/2b5f600bc0f3c2361f6e65feac755d11@2x.jpg"
+      "img": "https://image4.coupangcdn.com/image/affiliate/banner/2b5f600bc0f3c2361f6e65feac755d11@2x.jpg",
+      "prev": 28400
     },
     {
       "rate": 34,
@@ -35,7 +38,8 @@
       "price": 210400,
       "coupon": false,
       "url": "https://link.coupang.com/a/jiErybJdSu",
-      "img": "https://img4a.coupangcdn.com/image/affiliate/banner/391f7a9ab0964674950a19f52acc2aec@2x.jpg"
+      "img": "https://img4a.coupangcdn.com/image/affiliate/banner/391f7a9ab0964674950a19f52acc2aec@2x.jpg",
+      "prev": 210400
     },
     {
       "rate": 34,
@@ -44,7 +48,8 @@
       "price": 28900,
       "coupon": false,
       "url": "https://link.coupang.com/a/jiEqEFJiCa",
-      "img": "https://img2c.coupangcdn.com/image/affiliate/banner/cf32cb830ea003b5a53f5a1565e7fb98@2x.jpg"
+      "img": "https://img2c.coupangcdn.com/image/affiliate/banner/cf32cb830ea003b5a53f5a1565e7fb98@2x.jpg",
+      "prev": 28900
     }
   ]
 }

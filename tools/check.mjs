@@ -1,5 +1,6 @@
 // 매일 자동 갱신 전에 데이터 파일을 검사하고, 지난 뉴스와 끝난 행사를 지움. 사용법: node tools/check.mjs
 import fs from "node:fs";
+import { execSync } from "node:child_process";
 const rd = f => JSON.parse(fs.readFileSync(`data/${f}.json`, "utf8")), wr = (f, d) => fs.writeFileSync(`data/${f}.json`, JSON.stringify(d, null, 2) + "\n");
 const day = n => new Date(Date.now() + 9 * 36e5 + n * 864e5).toISOString().slice(0, 10), bad = [], date = /^\d{4}-\d\d-\d\d$/, must = (ok, m) => { if (!ok) bad.push(m); };
 const news = rd("news"), offers = rd("offers"), deals = rd("deals");
@@ -28,5 +29,12 @@ deals.items.forEach((x, i) => { const w = `할인 ${x.set}: `;
   must(x.rate > 0 && x.rate < 90 && Number.isInteger(x.price) && x.price > 1000 && x.name && x.set, w + "값"); must(!i || deals.items[i - 1].rate >= x.rate, w + "할인율 순서"); });
 // 운영자 추천(picks.json)은 매일 갱신에서 건드리지 않음
 for (const x of rd("picks").items) must(/^https:\/\/link\.coupang\.com\/a\/\w+$/.test(x.url) && x.name && x.set && x.rate > 0 && x.price > 1000 && date.test(x.until), `추천 ${x.set}: 값`);
+// 어제 가격(prev): 바로 전에 올린 할인 파일과 비교. 메일에서 확인한 prev를 이미 적었으면 그대로 둠
+try {
+  const old = JSON.parse(execSync("git show HEAD:data/deals.json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })), kday = t => new Date(Date.parse(t) + 9 * 36e5).toISOString().slice(0, 10);
+  const same = kday(old.checked) === kday(deals.checked), dayBefore = Date.parse(kday(deals.checked)) - Date.parse(kday(old.checked)) === 864e5;
+  for (const x of deals.items) { if (x.prev !== undefined) continue; const o = old.items.find(y => y.set === x.set); if (same && o && o.prev !== undefined) x.prev = o.prev; else if (dayBefore && o) x.prev = o.price; }
+} catch {}
+for (const x of deals.items) must(x.prev === undefined || x.prev === null || (Number.isInteger(x.prev) && x.prev > 1000 && Math.abs(x.prev - x.price) < x.price), `할인 ${x.set}: 어제 가격`);
 if (bad.length) { console.error("문제가 있어 저장하지 않음:\n- " + bad.join("\n- ")); process.exit(1); }
-wr("news", news); wr("offers", offers); console.log(`정상: 뉴스 ${news.items.length}, 행사 ${offers.items.length}, 할인 ${deals.items.length}`);
+wr("news", news); wr("offers", offers); wr("deals", deals); console.log(`정상: 뉴스 ${news.items.length}, 행사 ${offers.items.length}, 할인 ${deals.items.length}`);
