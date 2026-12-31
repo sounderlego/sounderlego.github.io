@@ -65,3 +65,4 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 @media(max-width:819px){.art{aspect-ratio:2/1}.offer{padding:14px;gap:14px}.pic{width:88px;height:88px}.pic svg{width:72px;height:72px}.offer .due{margin-bottom:4px}.offer p{margin-top:2px;font-size:14px}}
 @media(min-width:820px){.first .cost .rate{font-size:60px}.first .cost .price{font-size:32px}.deal.first img{max-width:420px}.deal.pick{max-width:534px}.row .more{display:block;font-size:15px;color:var(--mid);margin-top:4px}}
 @media(max-width:819px){.deals .deal:not(.first) .cost{gap:0 6px}.deals .deal:not(.first) .cost .rate{font-size:20px}.deals .deal:not(.first) .cost .price{font-size:17px;letter-spacing:-.02em}}
+@media(max-width:380px){.deals .deal:not(.first){padding:12px}.deals .deal:not(.first) .cost{gap:0 5px}.deals .deal:not(.first) .cost .rate{font-size:18px}.deals .deal:not(.first) .cost .price{font-size:16px}}
