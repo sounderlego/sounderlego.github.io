@@ -64,7 +64,13 @@ load("offers").then(d => {
     const left = o.until ? Math.round((Date.parse(o.until) - Date.parse(t)) / 864e5) : null;
     const a = shop(o.url, o.id, "", "box offer");
     const art = window.ART[o.kind] || window.ART[o.id === "SHIP" ? "ship" : "gift"], pic = el("div", { className: "pic" });
-    if (https(o.img)) pic.append(el("img", { src: o.img, alt: "", loading: "lazy" })); else { pic.style.background = art.bg; pic.innerHTML = art.svg; }
+    if (https(o.img)) pic.append(el("img", { src: o.img, alt: "", loading: "lazy" })); else {
+      pic.style.background = art.bg; pic.innerHTML = art.svg;
+      /* 운영자가 img 폴더에 올린 사진(예: img/50029.png)이 있으면 그림 대신 보여줌 */
+      const kinds = ["png", "jpg", "webp"], own = new Image(); own.alt = "";
+      own.onload = () => { pic.style.background = "#fff"; pic.replaceChildren(own); };
+      own.onerror = () => { const k = kinds.shift(); if (k) own.src = `img/${o.id}.${k}`; }; own.onerror();
+    }
     const due = left === null ? "상시 진행" : left === 0 ? "오늘 마감" : left <= 14 ? `${left}일 남음 · ${md(o.until)}까지` : `${md(o.until)}까지`;
     a.append(pic, el("div", {}, el("span", { className: "due" + (left !== null && left <= 14 ? " soon" : "") }, due), el("h3", {}, o.title), el("p", {}, o.how), o.worth ? el("p", { className: "worth" }, `${o.worth.toLocaleString("ko-KR")}원 상당`) : ""));
     return a;
