@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>레고 뉴스</title><meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"><link rel="stylesheet" href="style.css?v=4"></head><body>
 <header class="top"><div style="max-width:720px;padding:6px 20px"><a class="back" href="index.html">‹ 첫 화면</a><button class="share" id="share" hidden>공유하기</button></div></header>
 <main class="article" id="art"><p class="sub">불러오는 중이에요.</p></main>
-<script src="art.js"></script><script src="common.js"></script><script>
+<script src="art.js?v=4"></script><script src="common.js?v=4"></script><script>
 const gone = (t, s) => $("art").replaceChildren(el("h1", {}, t), el("p", {}, s), el("a", { className: "btn shop", href: "index.html" }, "오늘 뉴스 보기"));
 load("news").then(d => {
   const id = new URLSearchParams(location.search).get("id"), live = pickNews(d.items).flat(), n = live.find(x => x.id === id);
