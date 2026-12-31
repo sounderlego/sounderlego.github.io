@@ -1,6 +1,6 @@
 /* ===== 설정: 사이트 이름과 주소는 여기만 고치면 돼요 ===== */
 const SITE = {
-  name: "sounder's Lego World",
+  name: "Sounder's LEGO World",
   store: "https://influencers.coupang.com/s/totalhotdeal",
   scanner: "https://sounderlego.github.io/scanner/",
   app: "app/minifig-scanner.zip",
@@ -39,3 +39,9 @@ function cover(n) {
 const newsRow = n => el("a", { className: "row", href: "news.html?id=" + encodeURIComponent(n.id) },
   el("div", {}, el("div", { className: "sub" }, n.kind === "rumor" ? el("span", { className: "tag r" }, "루머") : KIND[n.kind][0], ` · ${md(n.posted)}`), el("h3", {}, n.title)),
   https(n.photo) ? el("img", { className: "thumb", src: n.photo, alt: "", loading: "lazy", onerror: e => e.target.remove() }) : "");
+/* 폰은 공유 창, 공유 창이 없으면 주소 복사 */
+async function share(btn, title, url) {
+  const say = t => { btn.textContent = t; setTimeout(() => { btn.textContent = "공유하기"; }, 2000); };
+  if (navigator.share) { try { await navigator.share({ title: `${title} | ${SITE.name}`, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); say("주소를 복사했어요"); } catch { prompt("이 주소를 복사해주세요.", url); }
+}
