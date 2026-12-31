@@ -3,7 +3,7 @@ const SITE = {
   name: "Sounder's LEGO World",
   store: "https://influencers.coupang.com/s/totalhotdeal",
   scanner: "https://sounderlego.github.io/scanner/",
-  app: "app/minifig-scanner.zip",
+  app: "app/minifig-scanner.apk",
   kakao: "",
   rakuten: "https://click.linksynergy.com/deeplink?id=nOgpVwxVqS8&mid=49986&murl=",
 };
