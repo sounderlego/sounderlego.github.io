@@ -26,5 +26,7 @@ must(!isNaN(Date.parse(deals.checked)) && Date.parse(deals.checked) <= Date.now(
 deals.items.forEach((x, i) => { const w = `할인 ${x.set}: `;
   must(/^https:\/\/link\.coupang\.com\/a\/\w+$/.test(x.url), w + "쿠팡 제휴 링크가 아님"); must(!x.img || /^https:\/\/[\w-]+\.coupangcdn\.com\/image\/affiliate\/banner\/[\w@.]+$/.test(x.img), w + "파트너스 배너 이미지가 아님");
   must(x.rate > 0 && x.rate < 90 && Number.isInteger(x.price) && x.price > 1000 && x.name && x.set, w + "값"); must(!i || deals.items[i - 1].rate >= x.rate, w + "할인율 순서"); });
+// 운영자 추천(picks.json)은 매일 갱신에서 건드리지 않음
+for (const x of rd("picks").items) must(/^https:\/\/link\.coupang\.com\/a\/\w+$/.test(x.url) && x.name && x.set && x.rate > 0 && x.price > 1000 && date.test(x.until), `추천 ${x.set}: 값`);
 if (bad.length) { console.error("문제가 있어 저장하지 않음:\n- " + bad.join("\n- ")); process.exit(1); }
 wr("news", news); wr("offers", offers); console.log(`정상: 뉴스 ${news.items.length}, 행사 ${offers.items.length}, 할인 ${deals.items.length}`);

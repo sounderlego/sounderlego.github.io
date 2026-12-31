@@ -4,6 +4,7 @@ const SITE = {
   store: "https://influencers.coupang.com/s/totalhotdeal",
   scanner: "https://sounderlego.github.io/scanner/",
   app: "app/minifig-scanner.zip",
+  kakao: "",
   rakuten: "https://click.linksynergy.com/deeplink?id=nOgpVwxVqS8&mid=49986&murl=",
 };
 const KIND = { new: ["신제품", 0], gift: ["행사", 1], cal: ["예약", 2], look: ["리뷰", 3], rumor: ["루머", 4] };
@@ -39,9 +40,15 @@ function cover(n) {
 const newsRow = n => el("a", { className: "row", href: "news.html?id=" + encodeURIComponent(n.id) },
   el("div", {}, el("div", { className: "sub" }, n.kind === "rumor" ? el("span", { className: "tag r" }, "루머") : KIND[n.kind][0], ` · ${md(n.posted)}`), el("h3", {}, n.title)),
   https(n.photo) ? el("img", { className: "thumb", src: n.photo, alt: "", loading: "lazy", onerror: e => e.target.remove() }) : "");
-/* 폰은 공유 창, 공유 창이 없으면 주소 복사 */
-async function share(btn, title, url) {
-  const say = t => { btn.textContent = t; setTimeout(() => { btn.textContent = "공유하기"; }, 2000); };
-  if (navigator.share) { try { await navigator.share({ title: `${title} | ${SITE.name}`, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(url); say("주소를 복사했어요"); } catch { prompt("이 주소를 복사해주세요.", url); }
+/* 공유 창: 주소 복사, 카카오톡. kakao(자바스크립트 키)가 비어 있으면 폰의 공유 창을 씀 */
+function share(btn, title, url) {
+  $("sharebox")?.remove();
+  const msg = el("p", { className: "sub" }), add = (cls, text, onclick) => el("button", { type: "button", className: "btn " + cls, onclick }, text); msg.setAttribute("role", "status");
+  const copy = add("", "URL 복사", async () => { try { await navigator.clipboard.writeText(url); msg.textContent = "주소를 복사했어요. 붙여넣기 하면 돼요."; } catch { prompt("이 주소를 복사해주세요.", url); } });
+  const talk = SITE.kakao ? add("talk", "카카오톡으로 공유", async () => {
+    try { if (!window.Kakao) await new Promise((ok, no) => document.head.append(el("script", { src: "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js", onload: ok, onerror: no }))); if (!Kakao.isInitialized()) Kakao.init(SITE.kakao); Kakao.Share.sendScrap({ requestUrl: url }); }
+    catch { msg.textContent = "카카오톡을 열지 못했어요. URL 복사를 써주세요."; } })
+    : navigator.share ? add("talk", "카카오톡 등으로 보내기", async () => { try { await navigator.share({ title: `${title} | ${SITE.name}`, url }); d.close(); } catch (e) { if (e.name !== "AbortError") msg.textContent = "공유 창을 열지 못했어요. URL 복사를 써주세요."; } }) : "";
+  const d = el("dialog", { id: "sharebox", className: "setbox sharebox", onclick: e => { if (e.target === d) d.close(); } }, el("div", { className: "in" }, el("div", { className: "sethead" }, el("h2", {}, "공유하기"), el("button", { type: "button", className: "share", onclick: () => d.close() }, "닫기")), el("p", {}, title), talk, copy, msg));
+  document.body.append(d); d.showModal();
 }
