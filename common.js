@@ -31,10 +31,11 @@ function pickNews(items) {
   return keep.map(d => trim(days[d]));
 }
 function cover(n) {
-  if (https(n.photo)|| /^img\//.test(n.photo || "")) return el("img", { className: "photo", src: n.photo, alt: n.title });
+  if (https(n.photo) || /^img\//.test(n.photo || "")) return el("img", { className: "photo", src: n.photo, alt: n.title, onerror: e => e.target.replaceWith(cover({ ...n, photo: "" })) });
   const a = window.ART[n.kind], box = el("div", { className: "art" },
     el("div", {}, el("span", { className: "tag" + (n.kind === "rumor" ? " r" : "") }, KIND[n.kind][0]), el("b", {}, n.card[0]), el("strong", {}, n.card[1]), el("small", {}, n.card[2])));
   box.style.background = a.bg; box.insertAdjacentHTML("beforeend", a.svg); return box;
 }
 const newsRow = n => el("a", { className: "row", href: "news.html?id=" + encodeURIComponent(n.id) },
-  el("div", { className: "sub" }, n.kind === "rumor" ? el("span", { className: "tag r" }, "루머") : KIND[n.kind][0], ` · ${md(n.posted)}`), el("h3", {}, n.title));
+  el("div", {}, el("div", { className: "sub" }, n.kind === "rumor" ? el("span", { className: "tag r" }, "루머") : KIND[n.kind][0], ` · ${md(n.posted)}`), el("h3", {}, n.title)),
+  https(n.photo) ? el("img", { className: "thumb", src: n.photo, alt: "", loading: "lazy", onerror: e => e.target.remove() }) : "");

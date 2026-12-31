@@ -38,12 +38,12 @@ async function panel(F, db, who, out) {
   const save = el("button", { className: "btn shop", type: "button", onclick: async () => {
     const images = {}; for (const [id, i] of Object.entries(inputs)) { const v = i.value.trim(); if (v && !https(v)) { msg.textContent = "이미지 주소는 https:// 로 시작해야 해요."; i.focus(); return; } if (v) images[id] = v; }
     save.disabled = true; msg.textContent = "저장하는 중이에요.";
-    try { await F.setDoc(F.doc(db, "site", "settings"), { images: { ...Object.fromEntries(Object.entries(SET.images).filter(([k]) => !(k in inputs))), ...images }, hidden: [...hide] }); msg.textContent = "저장했어요. 화면을 새로 불러올게요."; setTimeout(() => location.reload(), 700); }
+    try { await F.setDoc(F.doc(db, "site", "settings"), { images: { ...Object.fromEntries(Object.entries(SET.images).filter(([k]) => !(k in inputs) && !/^\d{8}-/.test(k))), ...images }, hidden: [...hide] }); msg.textContent = "저장했어요. 화면을 새로 불러올게요."; setTimeout(() => location.reload(), 700); }
     catch { msg.textContent = "저장하지 못했어요. 잠시 뒤에 다시 눌러주세요."; save.disabled = false; } } }, "저장");
   const d = el("dialog", { id: "setbox", className: "setbox" }, el("div", { className: "sethead" }, el("h2", {}, "설정"), el("button", { type: "button", className: "share", onclick: () => d.close() }, "닫기")),
     el("p", { className: "sub" }, `${who} 계정으로 로그인됨`),
     el("h3", {}, "공홈 행사"), el("p", { className: "sub" }, "체크를 끄면 숨겨져요. 주소를 비우면 브릭 그림이 나와요."), ...o.items.map(x => row(x.id, x.title, true)),
-    el("h3", {}, "뉴스"), ...pickNews(n.items).flat().map(x => row(x.id, x.title)), save, msg, el("button", { type: "button", className: "share", onclick: out }, "로그아웃"));
+    el("h3", {}, "뉴스"), ...pickNews(n.items).flat().map(x => row(x.id, x.title, true)), save, msg, el("button", { type: "button", className: "share", onclick: out }, "로그아웃"));
   document.body.append(d); d.showModal();
 }
 if (FIRE.projectId) {
