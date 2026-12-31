@@ -58,18 +58,20 @@ load("news").then(d => {
   if (b?.length) { $("older").hidden = false; $("older").textContent = `어제 뉴스 ${b.length}개 보기`; $("oldbox").append(...b.map(newsRow)); $("older").onclick = () => { $("oldbox").hidden = false; $("older").hidden = true; }; }
   mark();
 }).catch(fail("newsbox"));
-load("offers").then(d => {
+/* 운영자가 img/urls.txt에 적은 이미지 주소 */
+const urls = fetch("img/urls.txt?t=" + Math.floor(Date.now() / 6e4)).then(r => r.ok ? r.text() : "").catch(() => "").then(t => Object.fromEntries(t.split("\n").map(l => l.trim().split(/\s+/)).filter(p => p[0] && p[0][0] !== "#" && https(p[1]))));
+Promise.all([load("offers"), urls]).then(([d, urls]) => {
   const t = today(), live = d.items.filter(o => (!o.until || o.until >= t) && (!o.from || o.from <= t)).sort((a, b) => (a.until || "9") < (b.until || "9") ? -1 : 1);
   $("offerbox").replaceChildren(...live.map(o => {
     const left = o.until ? Math.round((Date.parse(o.until) - Date.parse(t)) / 864e5) : null;
     const a = shop(o.url, o.id, "", "box offer");
     const art = window.ART[o.kind] || window.ART[o.id === "SHIP" ? "ship" : "gift"], pic = el("div", { className: "pic" });
-    if (https(o.img)) pic.append(el("img", { src: o.img, alt: "", loading: "lazy" })); else {
+    {
       pic.style.background = art.bg; pic.innerHTML = art.svg;
-      /* 운영자가 img 폴더에 올린 사진(예: img/50029.png)이 있으면 그림 대신 보여줌 */
-      const kinds = ["png", "jpg", "webp"], own = new Image(); own.alt = "";
+      /* 운영자가 적은 주소나 img 폴더에 올린 사진(예: img/50029.png)이 있으면 그림 대신 보여줌 */
+      const tries = [urls[o.id], o.img].filter(https).concat(["png", "jpg", "webp"].map(k => `img/${o.id}.${k}`)), own = new Image(); own.alt = "";
       own.onload = () => { pic.style.background = "#fff"; pic.replaceChildren(own); };
-      own.onerror = () => { const k = kinds.shift(); if (k) own.src = `img/${o.id}.${k}`; }; own.onerror();
+      own.onerror = () => { const u = tries.shift(); if (u) own.src = u; }; own.onerror();
     }
     const due = left === null ? "상시 진행" : left === 0 ? "오늘 마감" : left <= 14 ? `${left}일 남음 · ${md(o.until)}까지` : `${md(o.until)}까지`;
     a.append(pic, el("div", {}, el("span", { className: "due" + (left !== null && left <= 14 ? " soon" : "") }, due), el("h3", {}, o.title), el("p", {}, o.how), o.worth ? el("p", { className: "worth" }, `${o.worth.toLocaleString("ko-KR")}원 상당`) : ""));
