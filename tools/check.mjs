@@ -4,7 +4,7 @@ const rd = f => JSON.parse(fs.readFileSync(`data/${f}.json`, "utf8")), wr = (f, 
 const day = n => new Date(Date.now() + 9 * 36e5 + n * 864e5).toISOString().slice(0, 10), bad = [], date = /^\d{4}-\d\d-\d\d$/, must = (ok, m) => { if (!ok) bad.push(m); };
 const news = rd("news"), offers = rd("offers"), deals = rd("deals");
 // 뉴스: 오늘과 어제만. 둘 다 없으면 가장 최근 1개
-const all = news.items.slice().sort((a, b) => a.posted < b.posted ? 1 : -1), keep = all.filter(n => n.posted >= day(-1));
+const all = news.items.slice().sort((a, b) => a.posted < b.posted ? 1 : a.posted > b.posted ? -1 : 0), keep = all.filter(n => n.posted >= day(-1));
 news.items = keep.length ? keep : all.slice(0, 1);
 const ids = new Set(), per = {}, rumors = {};
 for (const n of news.items) {

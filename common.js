@@ -25,7 +25,7 @@ function shop(target, tag, text, cls = "btn shop") {
 function pickNews(items) {
   const now = today(), days = {};
   for (const n of items) if (n.posted <= now) (days[n.posted] ||= []).push(n);
-  const trim = l => { let r = 0; return l.slice().sort((a, b) => KIND[a.kind][1] - KIND[b.kind][1]).filter(n => n.kind !== "rumor" || !r++).slice(0, 4); };
+  const trim = l => { let r = 0; return l.slice().sort((a, b) => !!b.top - !!a.top || KIND[a.kind][1] - KIND[b.kind][1]).filter(n => n.kind !== "rumor" || !r++).slice(0, 4); };
   const keep = Object.keys(days).filter(d => d >= kst(-1).slice(0, 10)).sort().reverse();
   if (!keep.length) { const last = Object.keys(days).sort().pop(); return last ? [trim(days[last]).slice(0, 1)] : []; }
   return keep.map(d => trim(days[d]));
