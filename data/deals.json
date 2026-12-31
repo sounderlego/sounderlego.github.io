@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-31T07:28:00+09:00",
+  "checked": "2027-01-01T03:51:00+09:00",
   "items": [
     {
       "rate": 37,
@@ -7,7 +7,8 @@
       "name": "디즈니 말레피센트와 크루엘라의 드레스",
       "price": 62500,
       "coupon": false,
-      "url": "https://link.coupang.com/a/jiEn9SHtEy"
+      "url": "https://link.coupang.com/a/jWeu7ZF2Iu",
+      "img": "https://image8.coupangcdn.com/image/affiliate/banner/a9d0b25dd1a5507b61a61e5c5b29e4f0@2x.jpg"
     },
     {
       "rate": 35,
@@ -15,7 +16,8 @@
       "name": "플라워 수선화",
       "price": 13460,
       "coupon": false,
-      "url": "https://link.coupang.com/a/jUPaV9M8dw"
+      "url": "https://link.coupang.com/a/jWeB4ZcfHo",
+      "img": "https://image11.coupangcdn.com/image/affiliate/banner/8f0a3ca7c7a2f2bf8f2ff627f2df7fa3@2x.jpg"
     },
     {
       "rate": 35,
@@ -23,15 +25,8 @@
       "name": "스피드 챔피언 아우디 레볼루트 F1 R26",
       "price": 28400,
       "coupon": false,
-      "url": "https://link.coupang.com/a/jAT9huX7VA"
-    },
-    {
-      "rate": 34,
-      "set": "10373",
-      "name": "보태니컬 미니 분재나무",
-      "price": 52650,
-      "coupon": false,
-      "url": "https://link.coupang.com/a/jiEoFfsKmO"
+      "url": "https://link.coupang.com/a/jWeC7Fy8js",
+      "img": "https://image4.coupangcdn.com/image/affiliate/banner/2b5f600bc0f3c2361f6e65feac755d11@2x.jpg"
     },
     {
       "rate": 34,
@@ -39,7 +34,17 @@
       "name": "테크닉 페라리 SF-24 F1 레이스 카",
       "price": 210400,
       "coupon": false,
-      "url": "https://link.coupang.com/a/jiErybJdSu"
+      "url": "https://link.coupang.com/a/jWeANM4xsi",
+      "img": "https://img4a.coupangcdn.com/image/affiliate/banner/391f7a9ab0964674950a19f52acc2aec@2x.jpg"
+    },
+    {
+      "rate": 34,
+      "set": "77243",
+      "name": "스피드 챔피언 레드불 RB20 F1 레이스 카",
+      "price": 28900,
+      "coupon": false,
+      "url": "https://link.coupang.com/a/jWeExsrvsy",
+      "img": "https://img2c.coupangcdn.com/image/affiliate/banner/cf32cb830ea003b5a53f5a1565e7fb98@2x.jpg"
     }
   ]
 }

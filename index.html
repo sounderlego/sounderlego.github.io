@@ -63,7 +63,10 @@ load("offers").then(d => {
   $("offerbox").replaceChildren(...live.map(o => {
     const left = o.until ? Math.round((Date.parse(o.until) - Date.parse(t)) / 864e5) : null;
     const a = shop(o.url, o.id, "", "box offer");
-    a.append(el("div", { className: "when" + (left !== null && left <= 14 ? " soon" : "") }, "마감", el("b", {}, left === null ? "없음" : left === 0 ? "오늘" : left <= 14 ? `${left}일 전` : o.until.slice(5).split("-").map(Number).join("."))), el("div", {}, el("h3", {}, o.title), el("p", {}, o.how)));
+    const art = window.ART[o.kind] || window.ART[o.id === "SHIP" ? "ship" : "gift"], pic = el("div", { className: "pic" });
+    if (https(o.img)) pic.append(el("img", { src: o.img, alt: "", loading: "lazy" })); else { pic.style.background = art.bg; pic.innerHTML = art.svg; }
+    const due = left === null ? "상시 진행" : left === 0 ? "오늘 마감" : left <= 14 ? `${left}일 남음 · ${md(o.until)}까지` : `${md(o.until)}까지`;
+    a.append(pic, el("div", {}, el("span", { className: "due" + (left !== null && left <= 14 ? " soon" : "") }, due), el("h3", {}, o.title), el("p", {}, o.how)));
     return a;
   }));
   if (!live.length) $("offerbox").append(el("p", { className: "sub" }, "지금 진행 중인 행사가 없어요."));
@@ -72,7 +75,7 @@ load("deals").then(d => {
   const at = new Date(d.checked), old = Date.now() - at > 864e5;
   const when = at.toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" });
   $("checked").textContent = `${when}에 확인한 가격이에요. ` + (old ? "하루가 지나서 가격이 바뀌었을 수 있어요." : "쿠팡에서 바뀔 수 있어요.");
-  $("dealbox").replaceChildren(...d.items.filter(x => https(x.url)).slice(0, 5).map((x, i) => el("a", { className: "box deal" + (i ? "" : " first"), href: x.url, target: "_blank", rel: "sponsored noopener" },
-    https(x.img) ? el("img", { src: x.img, alt: "", loading: "lazy" }) : "", el("div", { className: "rate" }, `${x.rate}%`), el("h3", {}, x.name), el("div", { className: "sub" }, x.set), el("div", { className: "price" }, `${x.price.toLocaleString("ko-KR")}원`), x.coupon ? el("div", { className: "sub" }, "쿠폰 적용 시") : "")));
+  $("dealbox").replaceChildren(...d.items.filter(x => https(x.url)).slice(0, 5).map((x, i) => el("a", { className: "box deal" + (i ? "" : " first"), href: x.url, target: "_blank", rel: "sponsored noopener", referrerPolicy: "unsafe-url" },
+    https(x.img) ? el("img", { src: x.img, alt: "", loading: "lazy", referrerPolicy: "unsafe-url", className: /\/affiliate\/banner\//.test(x.img) ? "banner" : "", onerror: e => e.target.remove() }) : "", el("div", { className: "info" }, el("div", { className: "rate" }, `${x.rate}%`), el("h3", {}, x.name), el("div", { className: "sub" }, x.set), el("div", { className: "price" }, `${x.price.toLocaleString("ko-KR")}원`), x.coupon ? el("div", { className: "sub" }, "쿠폰 적용 시") : ""))));
 }).catch(fail("dealbox"));
 </script></body></html>
