@@ -1,6 +1,6 @@
 /* 주인용 설정. 구글 로그인은 Firebase가 확인하고, 저장 권한은 Firebase 규칙이 주인 계정에만 줌.
-   아래 FIRE 값은 비밀번호가 아니라 공개돼도 되는 프로젝트 주소임. 비어 있으면 이 기능은 꺼져 있음 */
-const FIRE = { apiKey: "", authDomain: "", projectId: "" };
+   아래 FIRE 값은 비밀번호가 아니라 공개돼도 되는 프로젝트 주소임. */
+const FIRE = { apiKey: "AIzaSyAqRkOjjoej8fcGJ6Jj57klYUznivpnLDY", authDomain: "sounder-lego-world.firebaseapp.com", projectId: "sounder-lego-world" };
 const SET = { images: {}, hidden: [] };
 const loadSettings = !FIRE.projectId ? Promise.resolve(SET) : fetch(`https://firestore.googleapis.com/v1/projects/${FIRE.projectId}/databases/(default)/documents/site/settings?key=${FIRE.apiKey}`, { cache: "no-store" })
   .then(r => r.ok ? r.json() : {}).then(d => { const f = d.fields || {};
