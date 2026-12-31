@@ -52,3 +52,9 @@ function share(btn, title, url) {
   const d = el("dialog", { id: "sharebox", className: "setbox sharebox", onclick: e => { if (e.target === d) d.close(); } }, el("div", { className: "in" }, el("div", { className: "sethead" }, el("h2", {}, "공유하기"), el("button", { type: "button", className: "share", onclick: () => d.close() }, "닫기")), el("p", {}, title), talk, copy, msg));
   document.body.append(d); d.showModal();
 }
+/* 색상 후보 비교: 주소에 ?color=1 을 붙였을 때만 번호 단추가 보임 */
+{ const q = new URLSearchParams(location.search).get("color"); let on = null; try { if (q !== null) sessionStorage.setItem("bh-color", q); on = sessionStorage.getItem("bh-color"); } catch { on = q; }
+  if (on !== null) { const C = [["지금", "#fff", "#14213a"], ["1", "#d3261a", "#fff"], ["2", "#d9e9f1", "#10283a"], ["3", "#ffcc00", "#0d1b4c"], ["4", "#0a6b45", "#fff"], ["5", "#17181c", "#fff"]];
+    const bar = el("div", { className: "colorbar" }), set = i => { document.documentElement.dataset.color = i; try { sessionStorage.setItem("bh-color", i); } catch {} [...bar.children].forEach((b, k) => b.setAttribute("aria-pressed", k === i)); };
+    C.forEach(([t, bg, fg], i) => { const b = el("button", { type: "button", onclick: () => set(i) }, t); b.style.background = bg; b.style.color = fg; if (!i) b.style.fontSize = "14px"; b.setAttribute("aria-label", i ? `색상 ${i}번` : "지금 색상"); bar.append(b); });
+    document.body.append(bar); set(C[+on] ? +on : 1); } }
