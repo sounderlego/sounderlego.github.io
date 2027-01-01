@@ -78,6 +78,7 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 .cbtn.naver{background:#03c75a}
 .cbtn.kakao{background:#fae100;color:#3a1d1d}
 .cbtn.insta{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}
+.cbtn.brick{background:#14213a}
 .refresh{margin-top:10px;align-self:flex-start}
 
 .fab{position:fixed;right:16px;bottom:80px;z-index:30}
