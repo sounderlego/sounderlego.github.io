@@ -100,3 +100,8 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 .pnum{font-weight:700;font-size:13px;color:var(--sub)}
 
 #community{scroll-margin-top:70px}
+
+.explore{gap:10px}
+.explore .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-weight:600;text-decoration:none;color:var(--text);background:var(--card)}
+.chip:active{background:#eef2fb}
