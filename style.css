@@ -87,3 +87,7 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 .fabx{position:absolute;top:-5px;right:-5px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#333;color:#fff;font-size:11px;line-height:1;cursor:pointer;padding:0}
 @keyframes fabin{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @media(min-width:820px){.fab{bottom:24px}}
+
+.addpick{display:flex;flex-direction:column;gap:8px;margin:6px 0 2px}
+.addpick input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.picked .setrow{justify-content:space-between;gap:10px;align-items:center}
