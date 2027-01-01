@@ -49,21 +49,29 @@ async function panel(F, db, who, out) {
   const seed = (SET.picks && SET.picks.length) ? SET.picks : (pk.items || []);
   let rows = seed.map(p => ({ ...p }));
   const pwrap = el("div", { className: "picked" });
+  /* 가격 확인 시각: 화면에 한 줄로 나오므로 추천 전체에 같은 값을 저장함. 입력 칸은 항상 한국 시간 */
+  const toKst = t => { const n = Date.parse(t); return isNaN(n) ? "" : new Date(n + 9 * 36e5).toISOString().slice(0, 16); };
+  const when = el("input", { type: "datetime-local", value: toKst(rows[0]?.checked || new Date().toISOString()) }); when.setAttribute("aria-label", "가격 확인 시각");
+  const whenRow = el("div", { className: "url" }, when, el("button", { type: "button", className: "share", onclick: () => { when.value = toKst(new Date().toISOString()); } }, "지금으로"));
+  const move = (i, j, label) => { sync(); [rows[i], rows[j]] = [rows[j], rows[i]]; drawPicks(); const b = [...pwrap.children[j].querySelectorAll(".pmove button")]; (b.find(x => x.textContent === label && !x.disabled) || b.find(x => !x.disabled))?.focus(); };
+  const mover = (i, j, label, say) => { const b = el("button", { type: "button", disabled: j < 0 || j >= rows.length, onclick: () => move(i, j, label) }, label); b.setAttribute("aria-label", `${i + 1}번 추천 ${say}`); return b; };
   const field = (v, ph, t = "text") => { const i = el("input", { type: t, value: v == null ? "" : v, placeholder: ph }); i.setAttribute("aria-label", ph); return i; };
   const sync = () => rows.forEach(p => { const f = p._f; if (f) { p.name = f.name.value; p.url = f.url.value; p.img = f.img.value; p.set = f.set.value; p.rate = f.rate.value; p.price = f.price.value; p.coupon = f.coupon.checked; p.until = f.until.value; } });
   const drawPicks = () => {
     pwrap.replaceChildren(...rows.map((p, i) => {
       const f = p._f = { name: field(p.name, "상품명 (예: 마블 닥터 둠 흉상)"), url: field(p.url, "상품 링크 (쿠팡 https://link.coupang.com/...)", "url"), img: field(p.img, "이미지 URL (https://...coupangcdn.com/...)", "url"), set: field(p.set, "세트번호 (예: 76345)"), rate: field(p.rate, "할인율 %", "number"), price: field(p.price, "가격(원)", "number"), until: field(p.until, "마감일 YYYY-MM-DD (비우면 계속)"), coupon: el("input", { type: "checkbox", checked: !!p.coupon }) };
-      return el("div", { className: "pcard" }, el("div", { className: "pnum" }, `${i + 1}번`), f.name, f.url, f.img, el("div", { className: "prow" }, f.set, f.rate, f.price), el("label", { className: "show" }, f.coupon, "쿠폰 적용 시 가격"), f.until, el("button", { type: "button", className: "share", onclick: () => { sync(); rows.splice(i, 1); drawPicks(); } }, "이 추천 삭제"));
+      return el("div", { className: "pcard" }, el("div", { className: "pmove" }, el("span", { className: "pnum" }, `${i + 1}번`), mover(i, i - 1, "▲", "위로"), mover(i, i + 1, "▼", "아래로")), f.name, f.url, f.img, el("div", { className: "prow" }, f.set, f.rate, f.price), el("label", { className: "show" }, f.coupon, "쿠폰 적용 시 가격"), f.until, el("button", { type: "button", className: "share", onclick: () => { sync(); rows.splice(i, 1); drawPicks(); } }, "이 추천 삭제"));
     }));
     if (!rows.length) pwrap.append(el("p", { className: "sub" }, "추천이 없어요. 아래 \u2018새 추천 추가\u2019를 눌러요."));
   };
   drawPicks();
-  const addrow = el("button", { type: "button", className: "btn", onclick: () => { sync(); rows.push({ name: "", url: "", img: "", set: "", rate: 0, price: 0, coupon: false, until: "", checked: new Date().toISOString() }); drawPicks(); } }, "+ 새 추천 추가");
+  const addrow = el("button", { type: "button", className: "btn", onclick: () => { sync(); rows.push({ name: "", url: "", img: "", set: "", rate: 0, price: 0, coupon: false, until: "" }); drawPicks(); } }, "+ 새 추천 추가");
   const save = el("button", { className: "btn shop", type: "button", onclick: async () => {
     const images = {}; for (const [id, i] of Object.entries(inputs)) { const v = i.value.trim(); if (v && !https(v)) { msg.textContent = "이미지 주소는 https:// 로 시작해야 해요."; i.focus(); return; } if (v) images[id] = v; }
+    if (when.validity.badInput) { msg.textContent = "가격 확인 시각을 날짜와 시간까지 모두 골라주세요."; when.focus(); return; }
+    const checked = when.value ? new Date(when.value.slice(0, 16) + ":00+09:00").toISOString() : "";
     sync();
-    const picks = rows.map(p => ({ name: (p.name || "").trim(), url: (p.url || "").trim(), img: (p.img || "").trim(), set: (p.set || "").trim(), rate: Math.round(+p.rate || 0), price: Math.round(+p.price || 0), coupon: !!p.coupon, until: (p.until || "").trim(), checked: p.checked || new Date().toISOString() })).filter(p => https(p.url));
+    const picks = rows.map(p => ({ name: (p.name || "").trim(), url: (p.url || "").trim(), img: (p.img || "").trim(), set: (p.set || "").trim(), rate: Math.round(+p.rate || 0), price: Math.round(+p.price || 0), coupon: !!p.coupon, until: (p.until || "").trim(), checked })).filter(p => https(p.url));
     for (const p of picks) if (p.img && !https(p.img)) { msg.textContent = "이미지 URL은 https:// 로 시작해야 해요."; return; }
     save.disabled = true; msg.textContent = "저장하는 중이에요.";
     try { await F.setDoc(F.doc(db, "site", "settings"), { images: { ...Object.fromEntries(Object.entries(SET.images).filter(([k]) => !(k in inputs) && !/^\d{8}-/.test(k))), ...images }, hidden: [...hide], picks, featured }); msg.textContent = "저장했어요. 화면을 새로 불러올게요."; setTimeout(() => location.reload(), 700); }
@@ -73,7 +81,7 @@ async function panel(F, db, who, out) {
   const featSel = el("select", { onchange: e => featured = e.target.value }, el("option", { value: "" }, "자동 (루머/최신 우선)"), ...newsList.map(x => { const op = el("option", { value: x.id }, x.title); if (x.id === featured) op.selected = true; return op; }));
   const d = el("dialog", { id: "setbox", className: "setbox" }, el("div", { className: "sethead" }, el("h2", {}, "설정"), el("button", { type: "button", className: "share", onclick: () => d.close() }, "닫기")),
     el("p", { className: "sub" }, `${who} 계정으로 로그인됨`),
-    el("h3", {}, "신제품 추천 할인"), el("p", { className: "sub" }, "상품명·링크·이미지 URL 등을 고치고 맨 아래 저장을 눌러요. 링크가 빈 칸은 저장되지 않아요."), pwrap, addrow,
+    el("h3", {}, "신제품 추천 할인"), el("p", { className: "sub" }, "상품명·링크·이미지 URL 등을 고치고 맨 아래 저장을 눌러요. 링크가 빈 칸은 저장되지 않아요. ▲▼로 순서를 바꾸고, 마감 안 된 추천이 위에서부터 3개까지 보여요."), el("p", { className: "pnum" }, "가격 확인 시각 (한국 시간)"), whenRow, pwrap, addrow,
     el("h3", {}, "공홈 행사"), el("p", { className: "sub" }, "체크를 끄면 숨겨져요. 주소를 비우면 브릭 그림이 나와요."), ...o.items.map(x => row(x.id, x.title, true)),
     el("h3", {}, "뉴스"), el("p", { className: "sub" }, "대표 뉴스 (맨 위 큰 카드로 고정)"), featSel, ...newsList.map(x => row(x.id, x.title, true)), save, msg, el("button", { type: "button", className: "share", onclick: out }, "로그아웃"));
   document.body.append(d); d.showModal();
