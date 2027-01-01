@@ -34,7 +34,8 @@ function gear(open) {
 }
 async function panel(F, db, who, out) {
   $("setbox")?.remove();
-  const [o, n] = await Promise.all([load("offers"), load("news")]), msg = el("p", { className: "sub" }), inputs = {}, hide = new Set(SET.hidden);
+  const [o, n, pk] = await Promise.all([load("offers"), load("news"), load("picks").catch(() => ({ items: [] }))]);
+  const msg = el("p", { className: "sub" }), inputs = {}, hide = new Set(SET.hidden);
   msg.setAttribute("role", "status");
   const row = (id, title, withUrl) => {
     const c = el("input", { type: "checkbox", checked: !hide.has(id), onchange: () => c.checked ? hide.delete(id) : hide.add(id) }), box = el("div", { className: "setrow" }, el("label", { className: "show" }, c, title));
@@ -43,21 +44,34 @@ async function panel(F, db, who, out) {
       i.setAttribute("aria-label", title + " 이미지 주소"); p.onerror = () => { p.hidden = true; }; p.onload = () => { p.hidden = false; };
       i.oninput = () => { p.hidden = true; if (https(i.value.trim())) p.src = i.value.trim(); }; inputs[id] = i; box.append(el("div", { className: "url" }, i, p));
     } return box; };
+  /* 신제품 추천: 저장된 게 있으면 그걸, 없으면 picks.json을 편집 가능한 행으로 불러옴 */
+  const seed = (SET.picks && SET.picks.length) ? SET.picks : (pk.items || []);
+  let rows = seed.map(p => ({ ...p }));
+  const pwrap = el("div", { className: "picked" });
+  const field = (v, ph, t = "text") => { const i = el("input", { type: t, value: v == null ? "" : v, placeholder: ph }); i.setAttribute("aria-label", ph); return i; };
+  const sync = () => rows.forEach(p => { const f = p._f; if (f) { p.name = f.name.value; p.url = f.url.value; p.img = f.img.value; p.set = f.set.value; p.rate = f.rate.value; p.price = f.price.value; p.coupon = f.coupon.checked; p.until = f.until.value; } });
+  const drawPicks = () => {
+    pwrap.replaceChildren(...rows.map((p, i) => {
+      const f = p._f = { name: field(p.name, "상품명 (예: 마블 닥터 둠 흉상)"), url: field(p.url, "상품 링크 (쿠팡 https://link.coupang.com/...)", "url"), img: field(p.img, "이미지 URL (https://...coupangcdn.com/...)", "url"), set: field(p.set, "세트번호 (예: 76345)"), rate: field(p.rate, "할인율 %", "number"), price: field(p.price, "가격(원)", "number"), until: field(p.until, "마감일 YYYY-MM-DD (비우면 계속)"), coupon: el("input", { type: "checkbox", checked: !!p.coupon }) };
+      return el("div", { className: "pcard" }, el("div", { className: "pnum" }, `${i + 1}번`), f.name, f.url, f.img, el("div", { className: "prow" }, f.set, f.rate, f.price), el("label", { className: "show" }, f.coupon, "쿠폰 적용 시 가격"), f.until, el("button", { type: "button", className: "share", onclick: () => { sync(); rows.splice(i, 1); drawPicks(); } }, "이 추천 삭제"));
+    }));
+    if (!rows.length) pwrap.append(el("p", { className: "sub" }, "추천이 없어요. 아래 \u2018새 추천 추가\u2019를 눌러요."));
+  };
+  drawPicks();
+  const addrow = el("button", { type: "button", className: "btn", onclick: () => { sync(); rows.push({ name: "", url: "", img: "", set: "", rate: 0, price: 0, coupon: false, until: "", checked: new Date().toISOString() }); drawPicks(); } }, "+ 새 추천 추가");
   const save = el("button", { className: "btn shop", type: "button", onclick: async () => {
     const images = {}; for (const [id, i] of Object.entries(inputs)) { const v = i.value.trim(); if (v && !https(v)) { msg.textContent = "이미지 주소는 https:// 로 시작해야 해요."; i.focus(); return; } if (v) images[id] = v; }
+    sync();
+    const picks = rows.map(p => ({ name: (p.name || "").trim(), url: (p.url || "").trim(), img: (p.img || "").trim(), set: (p.set || "").trim(), rate: Math.round(+p.rate || 0), price: Math.round(+p.price || 0), coupon: !!p.coupon, until: (p.until || "").trim(), checked: p.checked || new Date().toISOString() })).filter(p => https(p.url));
+    for (const p of picks) if (p.img && !https(p.img)) { msg.textContent = "이미지 URL은 https:// 로 시작해야 해요."; return; }
     save.disabled = true; msg.textContent = "저장하는 중이에요.";
     try { await F.setDoc(F.doc(db, "site", "settings"), { images: { ...Object.fromEntries(Object.entries(SET.images).filter(([k]) => !(k in inputs) && !/^\d{8}-/.test(k))), ...images }, hidden: [...hide], picks }); msg.textContent = "저장했어요. 화면을 새로 불러올게요."; setTimeout(() => location.reload(), 700); }
-    catch { msg.textContent = "저장하지 못했어요. 잠시 뒤에 다시 눌러주세요."; save.disabled = false; } } }, "저장");
-  const picks = SET.picks.map(p => ({ ...p }));
-  const pwrap = el("div", { className: "picked" });
-  const drawPicks = () => { pwrap.replaceChildren(...picks.map((p, i) => el("div", { className: "setrow" }, el("span", {}, `${p.name || "(이름 없음)"} \u00b7 ${p.set} \u00b7 ${p.rate}% \u00b7 ${(p.price || 0).toLocaleString("ko-KR")}원`), el("button", { type: "button", className: "share", onclick: () => { picks.splice(i, 1); drawPicks(); } }, "삭제")))); if (!picks.length) pwrap.append(el("p", { className: "sub" }, "추가된 추천이 없어요.")); };
-  drawPicks();
-  const pin = {}, f2 = (k, ph, t = "text") => { const i = el("input", { type: t, placeholder: ph }); i.setAttribute("aria-label", ph); pin[k] = i; return i; };
-  const addpick = el("div", { className: "addpick" }, f2("name", "상품명 (예: 마블 닥터 둠 흉상)"), f2("url", "상품 링크 (쿠팡 파트너스 https://link.coupang.com/...)", "url"), f2("img", "이미지 URL (https://...coupangcdn.com/...)", "url"), f2("set", "세트번호 (예: 76345)"), f2("rate", "할인율 숫자 (예: 16)", "number"), f2("price", "가격 숫자 (예: 66030)", "number"), f2("until", "마감일 YYYY-MM-DD (비우면 계속 표시)"), el("label", { className: "show" }, (pin.coupon = el("input", { type: "checkbox" })), "쿠폰 적용 시 가격"), el("button", { type: "button", className: "btn", onclick: () => { const url = pin.url.value.trim(), img = pin.img.value.trim(); if (!https(url)) { msg.textContent = "쿠팡 링크는 https:// 로 시작해야 해요."; return; } if (img && !https(img)) { msg.textContent = "이미지 주소는 https:// 로 시작해야 해요."; return; } picks.unshift({ url, img, name: pin.name.value.trim(), set: pin.set.value.trim(), rate: Math.round(+pin.rate.value || 0), price: Math.round(+pin.price.value || 0), coupon: pin.coupon.checked, until: pin.until.value.trim(), checked: new Date().toISOString() }); ["url", "img", "name", "set", "rate", "price", "until"].forEach(k => pin[k].value = ""); pin.coupon.checked = false; drawPicks(); msg.textContent = "추가했어요. 맨 아래 저장을 눌러야 반영돼요."; } }, "추천에 추가"));
+    catch (e) { msg.textContent = "저장하지 못했어요: " + (e && e.message ? e.message : "잠시 뒤 다시"); save.disabled = false; } } }, "저장");
   const d = el("dialog", { id: "setbox", className: "setbox" }, el("div", { className: "sethead" }, el("h2", {}, "설정"), el("button", { type: "button", className: "share", onclick: () => d.close() }, "닫기")),
     el("p", { className: "sub" }, `${who} 계정으로 로그인됨`),
+    el("h3", {}, "신제품 추천 할인"), el("p", { className: "sub" }, "상품명·링크·이미지 URL 등을 고치고 맨 아래 저장을 눌러요. 링크가 빈 칸은 저장되지 않아요."), pwrap, addrow,
     el("h3", {}, "공홈 행사"), el("p", { className: "sub" }, "체크를 끄면 숨겨져요. 주소를 비우면 브릭 그림이 나와요."), ...o.items.map(x => row(x.id, x.title, true)),
-    el("h3", {}, "뉴스"), ...pickNews(n.items).flat().map(x => row(x.id, x.title, true)), el("h3", {}, "신제품 추천 할인"), el("p", { className: "sub" }, "쿠팡 링크·이미지 주소·정보를 넣고 \u0027추천에 추가\u0027 \u2192 맨 아래 저장을 눌러요."), pwrap, addpick, save, msg, el("button", { type: "button", className: "share", onclick: out }, "로그아웃"));
+    el("h3", {}, "뉴스"), ...pickNews(n.items).flat().map(x => row(x.id, x.title, true)), save, msg, el("button", { type: "button", className: "share", onclick: out }, "로그아웃"));
   document.body.append(d); d.showModal();
 }
 if (FIRE.projectId) {
