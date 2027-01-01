@@ -70,8 +70,11 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 
 .ctitle{font-size:15px;font-weight:800;margin:0 0 8px}
 .community{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
-.cbtn{flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:13px 15px;border-radius:14px;color:#fff;font-weight:800;text-decoration:none;line-height:1.25}
-.cbtn span{font-weight:600;font-size:12px;opacity:.92}
+.cbtn{flex:1;min-width:165px;display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:14px;color:#fff;text-decoration:none;line-height:1.2}
+.cbtn .ci{width:32px;height:32px;flex:none}
+.cbtn .ct{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cbtn .ct b{font-weight:800}
+.cbtn .ct small{font-weight:600;font-size:12px;opacity:.92}
 .cbtn.naver{background:#03c75a}
 .cbtn.kakao{background:#fae100;color:#3a1d1d}
 .cbtn.insta{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}
