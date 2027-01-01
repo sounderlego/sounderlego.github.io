@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sounder's LEGO World</title><meta name="description" content="매일 아침 바뀌는 레고 뉴스, 공홈 행사, 쿠팡 할인 베스트 5와 미니피겨 상자 스캐너">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Sounder's LEGO World"><meta property="og:title" content="Sounder's LEGO World | 매일 바뀌는 레고 뉴스와 할인"><meta property="og:description" content="레고 뉴스, 공홈 행사, 쿠팡 할인 베스트 5를 한곳에서 보세요"><meta property="og:url" content="https://sounderlego.github.io/"><meta property="og:image" content="https://sounderlego.github.io/img/share/home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#ffffff">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"><link rel="stylesheet" href="style.css?v=22"></head><body>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"><link rel="stylesheet" href="style.css?v=23"></head><body>
 <header class="top"><div><h1 class="brand"><a href="./" id="brand"></a></h1><nav class="wide" id="wide" aria-label="주요 메뉴"></nav><span class="sub" id="date"></span></div></header>
 <div class="addbar" id="addbar" hidden><img src="img/icon-192.png" alt="" width="36" height="36"><p id="addtext"></p><button type="button" class="go" id="addgo">만들기</button><button type="button" class="x" id="addx" aria-label="닫기">✕</button></div>
 <main id="main">
@@ -15,7 +15,7 @@
 <footer class="foot" id="foot"><button class="btn" id="edit" aria-expanded="false">화면 순서 바꾸기</button><div class="box" id="editor" hidden><ul class="order" id="order"></ul><button class="btn" id="reset">처음 순서로</button></div>
 <p>팬이 만든 페이지로 레고 그룹과 관련이 없습니다. LEGO®는 레고 그룹의 상표입니다.</p><button type="button" class="share" id="adminlink" hidden style="align-self:flex-start">관리자 로그인</button></footer>
 </main><nav class="tabs" id="tabs" aria-label="하단 메뉴"></nav>
-<script src="art.js?v=22"></script><script src="common.js?v=22"></script><script src="settings.js?v=22"></script><script>
+<script src="art.js?v=23"></script><script src="common.js?v=23"></script><script src="settings.js?v=23"></script><script>
 $("brand").textContent = document.title = SITE.name;
 $("date").textContent = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short", timeZone: "Asia/Seoul" });
 $("store").href = SITE.store; $("webscan").href = SITE.scanner;
@@ -29,10 +29,11 @@ if (/Android/i.test(navigator.userAgent)) {
   if (new URLSearchParams(location.search).has("get")) { history.replaceState(null, "", "./"); $("getapp").click(); const go = () => $("how").scrollIntoView({ block: "center" }); go(); setTimeout(go, 1200); }
   });
 }
-else if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) { $("scanbtn").href = SITE.scanner; $("webscan").hidden = true; }
-else { /* 컴퓨터: 폰으로 열도록 QR을 보여줌 */
-  $("webscan").textContent = "컴퓨터 카메라로 찍기"; $("webscan").hidden = true;
-  $("scanbtn").href = "#scan"; $("scanbtn").onclick = e => { e.preventDefault(); $("webscan").hidden = false; $("how").hidden = false; $("how").className = "how qr"; $("how").replaceChildren(el("img", { src: "img/qr.svg", alt: "이 사이트를 폰에서 여는 QR 코드", width: 132, height: 132 }), el("div", {}, el("b", {}, "폰으로 찍는 기능이에요"), el("p", {}, "폰 카메라로 이 QR을 비추면 폰에서 바로 열려요."))); };
+else if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) { $("scanbtn").href = SITE.scanner + "?go=1"; $("webscan").hidden = true; }
+else { /* 컴퓨터: 상자 찍기 = 웹캠으로 바로, QR은 보조 */
+  $("scanbtn").href = SITE.scanner + "?go=1";
+  $("webscan").hidden = false; $("webscan").textContent = "폰으로 찍기 (QR 보기)";
+  $("webscan").onclick = e => { e.preventDefault(); $("how").hidden = false; $("how").className = "how qr"; $("how").replaceChildren(el("img", { src: "img/qr.svg", alt: "이 사이트를 폰에서 여는 QR 코드", width: 132, height: 132 }), el("div", {}, el("b", {}, "폰으로 찍는 기능이에요"), el("p", {}, "폰 카메라로 이 QR을 비추면 폰에서 바로 열려요."))); };
 }
 $("shopbtn").append(shop("https://www.lego.com/ko-kr", "HOME", "레고 공홈 바로가기 (제휴)"));
 
