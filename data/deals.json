@@ -1,5 +1,9 @@
 {
   "checked": "2027-01-02T07:08:57+09:00",
+  "summary": {
+    "new": 3,
+    "better": 3
+  },
   "items": [
     {
       "rate": 37,
@@ -37,7 +41,8 @@
       "name": "레고 에디션 비니시우스 주니오르 축구 하이라이트",
       "price": 31120,
       "coupon": true,
-      "url": "https://link.coupang.com/a/jWtR6pczOm"
+      "url": "https://link.coupang.com/a/jWtR6pczOm",
+      "img": "https://www.lego.com/cdn/cs/set/assets/bltbd51f5bfdcc30af9/blt154d36ee16842b9a-43027_boxprod_v29.png?format=webply&fit=bounds&quality=75&width=800&height=800&dpr=1"
     },
     {
       "rate": 34,
