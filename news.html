@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>레고 뉴스</title><meta name="robots" content="noindex"><meta property="og:type" content="website"><meta property="og:site_name" content="Sounder's LEGO World"><meta property="og:title" content="레고 뉴스 | Sounder's LEGO World"><meta property="og:description" content="새로 나온 레고 소식을 확인해보세요"><meta property="og:image" content="https://sounderlego.github.io/img/share/news.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"><link rel="stylesheet" href="style.css?v=31"></head><body>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"><link rel="stylesheet" href="style.css?v=32"></head><body>
 <header class="top"><div style="max-width:720px;padding:6px 20px"><a class="brand" href="./">Sounder's LEGO World</a><button class="share" id="share" hidden>공유하기</button></div></header>
 <main class="article" id="art"><p class="sub">불러오는 중이에요.</p></main>
-<script src="art.js?v=31"></script><script src="common.js?v=31"></script><script src="settings.js?v=31"></script><script>
+<script src="art.js?v=32"></script><script src="common.js?v=32"></script><script src="settings.js?v=32"></script><script>
 const gone = (t, s) => $("art").replaceChildren(el("h1", {}, t), el("p", {}, s), el("a", { className: "btn shop", href: "index.html" }, "오늘 뉴스 보기"));
 Promise.all([load("news"), loadSettings]).then(([d, set]) => {
   d.items = d.items.filter(n => !set.hidden.includes(n.id)).map(n => ({ ...n, photo: set.images[n.id] || n.photo }));
