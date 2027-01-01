@@ -14,7 +14,7 @@ for (const n of news.items) {
   must(date.test(n.posted) && n.posted <= day(0), w + "날짜"); must(["new", "gift", "cal", "look", "rumor"].includes(n.kind), w + "kind");
   must(n.title && n.title.length <= 45 && n.lead && Array.isArray(n.body) && n.body.length && Array.isArray(n.facts) && n.card?.length === 3 && n.source, w + "빠진 칸");
   must((n.facts || []).every(f => f.length === 2), w + "facts"); must(!n.set || /^\d{5,7}$/.test(n.set), w + "set");
-  must(!n.ig || /^https:\/\/www\.instagram\.com\/[\w.]+\/(p|reel)\/[\w-]+\/$/.test(n.ig), w + "ig 주소"); must(!n.url || /^https:\/\//.test(n.url), w + "url"); must(n.ig, w + "인스타 출처가 아님"); must(["jaysbrickblog", "itavix_bricks", "legokorea_official", "lego"].includes(n.source), w + "정해진 인스타 계정이 아님");
+  must(!n.ig || /^https:\/\/www\.instagram\.com\/[\w.]+\/(p|reel)\/[\w-]+\/$/.test(n.ig), w + "ig 주소"); must(!n.url || /^https:\/\//.test(n.url), w + "url"); must(n.ig, w + "인스타 출처가 아님"); must(["jaysbrickblog", "itavix_bricks", "legokorea_official", "lego"].includes(n.source) || n.ig === "https://www.instagram.com/bricksfiesta/p/Dhqdae4mH7R/" /* 사용자가 직접 지정한 글 1개만 예외 */, w + "정해진 인스타 계정이 아님");
   must(!n.photo || /^img\//.test(n.photo), w + "photo는 img 폴더만");
   per[n.posted] = (per[n.posted] || 0) + 1; if (n.kind === "rumor") rumors[n.posted] = (rumors[n.posted] || 0) + 1;
 }
