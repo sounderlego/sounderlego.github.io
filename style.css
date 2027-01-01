@@ -115,4 +115,8 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 
 .pmove{display:flex;align-items:center;gap:8px}.pmove .pnum{flex:1}.pmove button{min-width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.pmove button:disabled{opacity:.35;cursor:default}.picked{margin-top:12px}.url .share{flex:none}
 
-.dealsum{color:var(--red);font-weight:700;margin:2px 0 10px;font-size:14.5px}
+.dealsum{margin:4px 0 12px}
+.dealsum .sumgrp{margin-bottom:8px}
+.dealsum .sumhd{color:var(--red);font-weight:800;font-size:14.5px;margin-bottom:3px}
+.dealsum ul{list-style:none;margin:0;padding:0}
+.dealsum li{font-size:13.5px;color:var(--mid);padding:2px 0 2px 2px}
