@@ -67,3 +67,12 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 @media(max-width:819px){.deals .deal:not(.first) .cost{gap:0 6px}.deals .deal:not(.first) .cost .rate{font-size:20px}.deals .deal:not(.first) .cost .price{font-size:17px;letter-spacing:-.02em}}
 @media(max-width:380px){.deals .deal:not(.first){padding:12px}.deals .deal:not(.first) .cost{gap:0 5px}.deals .deal:not(.first) .cost .rate{font-size:18px}.deals .deal:not(.first) .cost .price{font-size:16px}}
 .visitbar{position:sticky;top:0;z-index:50;background:#14213a;color:#ffd640;font-weight:700;text-align:center;padding:7px 12px;font-size:14px;letter-spacing:.2px}
+
+.ctitle{font-size:15px;font-weight:800;margin:0 0 8px}
+.community{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.cbtn{flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px;padding:13px 15px;border-radius:14px;color:#fff;font-weight:800;text-decoration:none;line-height:1.25}
+.cbtn span{font-weight:600;font-size:12px;opacity:.92}
+.cbtn.naver{background:#03c75a}
+.cbtn.kakao{background:#fae100;color:#3a1d1d}
+.cbtn.insta{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}
+.refresh{margin-top:10px;align-self:flex-start}
