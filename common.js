@@ -53,14 +53,21 @@ function share(btn, title, url) {
   document.body.append(d); d.showModal();
 }
 
-/* 방문자 수 세기: 기기당 1번만. 관리자 기기는 제외. 성공했을 때만 기록 표시 남김 */
+/* 방문자 수 세기(관리자 기기 제외)
+   - visitors: 기기당 평생 1건 → 순 방문자(누적)
+   - visits:   기기당 하루 1건 → 오늘 방문자(매일 새로) */
 (function () {
   try {
-    if (localStorage.getItem("bh-admin") === "1" || localStorage.getItem("v-id")) return;
-    const id = (self.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
-    const day = new Date().toISOString().slice(0, 10);
-    fetch("https://firestore.googleapis.com/v1/projects/sounder-lego-world/databases/(default)/documents/visits?documentId=" + encodeURIComponent(id) + "&key=AIzaSyAqRkOjjoej8fcGJ6Jj57klYUznivpnLDY",
-      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: { d: { stringValue: day }, t: { timestampValue: new Date().toISOString() } } }) })
-      .then(r => { if (r.ok) localStorage.setItem("v-id", id); }).catch(() => {});
+    if (localStorage.getItem("bh-admin") === "1") return;
+    const KEY = "AIzaSyAqRkOjjoej8fcGJ6Jj57klYUznivpnLDY";
+    const base = "https://firestore.googleapis.com/v1/projects/sounder-lego-world/databases/(default)/documents/";
+    const now = () => new Date().toISOString();
+    const post = (path, fields) => fetch(base + path + "&key=" + KEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });
+    let dev = localStorage.getItem("v-id"); const isNew = !dev;
+    if (!dev) dev = (self.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+    const day = now().slice(0, 10);
+    if (isNew) post("visitors?documentId=" + encodeURIComponent(dev), { t: { timestampValue: now() } }).then(r => { if (r.ok) localStorage.setItem("v-id", dev); }).catch(() => {});
+    if (localStorage.getItem("v-day") !== day) post("visits?documentId=" + encodeURIComponent(dev + "_" + day), { d: { stringValue: day }, t: { timestampValue: now() } }).then(r => { if (r.ok) localStorage.setItem("v-day", day); }).catch(() => {});
+    post("views?", { d: { stringValue: day }, t: { timestampValue: now() } }).catch(() => {}); // 매 조회 1건(페이지뷰)
   } catch (e) {}
 })();
