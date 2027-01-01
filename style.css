@@ -79,3 +79,11 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 .cbtn.kakao{background:#fae100;color:#3a1d1d}
 .cbtn.insta{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}
 .refresh{margin-top:10px;align-self:flex-start}
+
+.fab{position:fixed;right:16px;bottom:80px;z-index:30}
+.fabbtn{display:flex;width:60px;height:60px;border-radius:50%;background:#1b4fc4;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(20,40,120,.45);text-decoration:none;animation:fabin .3s ease}
+.fabbtn svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fabbtn:active{transform:scale(.95)}
+.fabx{position:absolute;top:-5px;right:-5px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#333;color:#fff;font-size:11px;line-height:1;cursor:pointer;padding:0}
+@keyframes fabin{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@media(min-width:820px){.fab{bottom:24px}}
