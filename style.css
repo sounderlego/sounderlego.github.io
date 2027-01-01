@@ -98,3 +98,5 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 .pcard .prow{display:flex;gap:7px}
 .pcard .prow input{flex:1;min-width:0}
 .pnum{font-weight:700;font-size:13px;color:var(--sub)}
+
+#community{scroll-margin-top:70px}
