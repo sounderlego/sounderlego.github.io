@@ -105,3 +105,5 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 .explore .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .chip{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-weight:600;text-decoration:none;color:var(--text);background:var(--card)}
 .chip:active{background:#eef2fb}
+
+.top .back{font-size:14px;font-weight:600;color:inherit;opacity:.82;text-decoration:none;white-space:nowrap}
