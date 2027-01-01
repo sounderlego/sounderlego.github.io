@@ -58,7 +58,7 @@ function share(btn, title, url) {
    - visits:   기기당 하루 1건 → 오늘 방문자(매일 새로) */
 (function () {
   try {
-    if (localStorage.getItem("bh-admin") === "1") return;
+    if (localStorage.getItem("bh-admin") === "1" || localStorage.getItem("bh-owner") === "1") return;
     const KEY = "AIzaSyAqRkOjjoej8fcGJ6Jj57klYUznivpnLDY";
     const base = "https://firestore.googleapis.com/v1/projects/sounder-lego-world/databases/(default)/documents/";
     const now = () => new Date().toISOString();

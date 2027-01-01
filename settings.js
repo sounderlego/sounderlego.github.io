@@ -24,7 +24,7 @@ async function admin(login) {
   if (!auth.currentUser) { if (!login) return flag(false); await A.signInWithPopup(auth, new A.GoogleAuthProvider()); }
   try { await F.getDoc(F.doc(db, "owner", "check")); } // 주인 계정만 읽을 수 있는 문서
   catch { await A.signOut(auth); flag(false); throw new Error("주인 계정이 아니에요. 다른 구글 계정으로 로그인해주세요."); }
-  flag(true); gear(() => panel(F, db, auth.currentUser.email || "", () => A.signOut(auth).then(() => { flag(false); location.href = "./"; })));
+  flag(true); try { localStorage.setItem("bh-owner", "1"); } catch (e) {} gear(() => panel(F, db, auth.currentUser.email || "", () => A.signOut(auth).then(() => { flag(false); try { localStorage.removeItem("bh-owner"); } catch (e) {} location.href = "./"; })));
   try { const day = new Date().toISOString().slice(0, 10); const col = n => F.collection(db, n), cnt = q => F.getCountFromServer(q), dq = n => F.query(col(n), F.where("d", "==", day)); const [u, vt, pv, pvt] = await Promise.all([cnt(col("visitors")), cnt(dq("visits")), cnt(col("views")), cnt(dq("views"))]); visitBar(u.data().count, vt.data().count, pv.data().count, pvt.data().count); } catch (e) {}
 }
 function gear(open) {
