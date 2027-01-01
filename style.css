@@ -108,11 +108,12 @@ section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}secti
 
 .top .back{font-size:14px;font-weight:600;color:inherit;opacity:.82;text-decoration:none;white-space:nowrap}
 
-/* 섹션별 제목 색 + 왼쪽 컬러 바로 섹션 구분 */
-.sechead h2,#pickbox>h3,#community .ctitle{border-left:5px solid var(--sub);padding-left:11px;line-height:1.15}
-#news .sechead h2{border-color:#1b4fc4;color:#1b4fc4}
-#offers .sechead h2{border-color:#0f9d58;color:#0f9d58}
-#deals .sechead h2{border-color:#e23b3b;color:#e23b3b}
-#pickbox>h3{border-color:#e08a00;color:#e08a00}
-#community .ctitle{border-color:#7b3fe4;color:#7b3fe4;font-size:19px}
-#scan .sechead h2{border-color:#ffd640;color:#fff}
+/* 섹션 구분: 섹션이 끝나는 지점에 굵은 가로줄 (제목은 섹션색 유지) */
+#news,#offers,#deals,#scan,#community{border-bottom:3px solid #d7dce6;padding-bottom:24px}
+#scan{border-bottom:none}
+#news .sechead h2{color:#1b4fc4}
+#offers .sechead h2{color:#0f9d58}
+#deals .sechead h2{color:#e23b3b}
+#pickbox>h3{color:#e08a00}
+#community .ctitle{color:#7b3fe4;font-size:19px}
+#scan .sechead h2{color:#fff}
