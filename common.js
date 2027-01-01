@@ -52,3 +52,15 @@ function share(btn, title, url) {
   const d = el("dialog", { id: "sharebox", className: "setbox sharebox", onclick: e => { if (e.target === d) d.close(); } }, el("div", { className: "in" }, el("div", { className: "sethead" }, el("h2", {}, "공유하기"), el("button", { type: "button", className: "share", onclick: () => d.close() }, "닫기")), el("p", {}, title), talk, copy, msg));
   document.body.append(d); d.showModal();
 }
+
+/* 방문자 수 세기: 기기당 1번만. 관리자 기기는 제외. 성공했을 때만 기록 표시 남김 */
+(function () {
+  try {
+    if (localStorage.getItem("bh-admin") === "1" || localStorage.getItem("v-id")) return;
+    const id = (self.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+    const day = new Date().toISOString().slice(0, 10);
+    fetch("https://firestore.googleapis.com/v1/projects/sounder-lego-world/databases/(default)/documents/visits?documentId=" + encodeURIComponent(id) + "&key=AIzaSyAqRkOjjoej8fcGJ6Jj57klYUznivpnLDY",
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: { d: { stringValue: day }, t: { timestampValue: new Date().toISOString() } } }) })
+      .then(r => { if (r.ok) localStorage.setItem("v-id", id); }).catch(() => {});
+  } catch (e) {}
+})();

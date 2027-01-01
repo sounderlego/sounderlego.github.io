@@ -8,6 +8,10 @@ const loadSettings = !FIRE.projectId ? Promise.resolve(SET) : fetch(`https://fir
     SET.hidden = (f.hidden?.arrayValue?.values || []).map(v => v.stringValue); return SET; }).catch(() => SET);
 
 const flag = v => { try { if (v === undefined) return localStorage.getItem("bh-admin") === "1"; v ? localStorage.setItem("bh-admin", "1") : localStorage.removeItem("bh-admin"); } catch { return false; } };
+function visitBar(total, today) {
+  let b = $("visitbar"); if (!b) { b = el("div", { id: "visitbar", className: "visitbar" }); document.body.prepend(b); }
+  b.textContent = `\u{1F440} 방문자 ${total.toLocaleString()}명 \u00b7 오늘 ${today.toLocaleString()}명`;
+}
 async function admin(login) {
   const V = "https://www.gstatic.com/firebasejs/10.12.2/firebase-";
   const [{ initializeApp }, A, F] = await Promise.all([import(V + "app.js"), import(V + "auth.js"), import(V + "firestore.js")]);
@@ -17,6 +21,7 @@ async function admin(login) {
   try { await F.getDoc(F.doc(db, "owner", "check")); } // 주인 계정만 읽을 수 있는 문서
   catch { await A.signOut(auth); flag(false); throw new Error("주인 계정이 아니에요. 다른 구글 계정으로 로그인해주세요."); }
   flag(true); gear(() => panel(F, db, auth.currentUser.email || "", () => A.signOut(auth).then(() => { flag(false); location.href = "./"; })));
+  try { const day = new Date().toISOString().slice(0, 10); const [t, d] = await Promise.all([F.getCountFromServer(F.collection(db, "visits")), F.getCountFromServer(F.query(F.collection(db, "visits"), F.where("d", "==", day)))]); visitBar(t.data().count, d.data().count); } catch (e) {}
 }
 function gear(open) {
   if ($("gear")) return;
