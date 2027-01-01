@@ -1,12 +1,13 @@
 /* 주인용 설정. 구글 로그인은 Firebase가 확인하고, 저장 권한은 Firebase 규칙이 주인 계정에만 줌.
    아래 FIRE 값은 비밀번호가 아니라 공개돼도 되는 프로젝트 주소임. */
 const FIRE = { apiKey: "AIzaSyAqRkOjjoej8fcGJ6Jj57klYUznivpnLDY", authDomain: "sounder-lego-world.firebaseapp.com", projectId: "sounder-lego-world" };
-const SET = { images: {}, hidden: [], picks: [] };
+const SET = { images: {}, hidden: [], picks: [], featured: "" };
 const loadSettings = !FIRE.projectId ? Promise.resolve(SET) : fetch(`https://firestore.googleapis.com/v1/projects/${FIRE.projectId}/databases/(default)/documents/site/settings?key=${FIRE.apiKey}`, { cache: "no-store" })
   .then(r => r.ok ? r.json() : {}).then(d => { const f = d.fields || {};
     for (const [k, v] of Object.entries(f.images?.mapValue?.fields || {})) if (https(v.stringValue)) SET.images[k] = v.stringValue;
     SET.hidden = (f.hidden?.arrayValue?.values || []).map(v => v.stringValue);
     SET.picks = (f.picks?.arrayValue?.values || []).map(v => { const g = v.mapValue?.fields || {}; return { set: g.set?.stringValue || "", name: g.name?.stringValue || "", rate: Number(g.rate?.integerValue ?? g.rate?.doubleValue ?? 0), price: Number(g.price?.integerValue ?? g.price?.doubleValue ?? 0), coupon: !!g.coupon?.booleanValue, url: g.url?.stringValue || "", img: g.img?.stringValue || "", until: g.until?.stringValue || "", checked: g.checked?.stringValue || "" }; }).filter(p => p.url);
+    SET.featured = f.featured?.stringValue || "";
     return SET; }).catch(() => SET);
 
 const flag = v => { try { if (v === undefined) return localStorage.getItem("bh-admin") === "1"; v ? localStorage.setItem("bh-admin", "1") : localStorage.removeItem("bh-admin"); } catch { return false; } };
@@ -65,13 +66,16 @@ async function panel(F, db, who, out) {
     const picks = rows.map(p => ({ name: (p.name || "").trim(), url: (p.url || "").trim(), img: (p.img || "").trim(), set: (p.set || "").trim(), rate: Math.round(+p.rate || 0), price: Math.round(+p.price || 0), coupon: !!p.coupon, until: (p.until || "").trim(), checked: p.checked || new Date().toISOString() })).filter(p => https(p.url));
     for (const p of picks) if (p.img && !https(p.img)) { msg.textContent = "이미지 URL은 https:// 로 시작해야 해요."; return; }
     save.disabled = true; msg.textContent = "저장하는 중이에요.";
-    try { await F.setDoc(F.doc(db, "site", "settings"), { images: { ...Object.fromEntries(Object.entries(SET.images).filter(([k]) => !(k in inputs) && !/^\d{8}-/.test(k))), ...images }, hidden: [...hide], picks }); msg.textContent = "저장했어요. 화면을 새로 불러올게요."; setTimeout(() => location.reload(), 700); }
+    try { await F.setDoc(F.doc(db, "site", "settings"), { images: { ...Object.fromEntries(Object.entries(SET.images).filter(([k]) => !(k in inputs) && !/^\d{8}-/.test(k))), ...images }, hidden: [...hide], picks, featured }); msg.textContent = "저장했어요. 화면을 새로 불러올게요."; setTimeout(() => location.reload(), 700); }
     catch (e) { msg.textContent = "저장하지 못했어요: " + (e && e.message ? e.message : "잠시 뒤 다시"); save.disabled = false; } } }, "저장");
+  const newsList = pickNews(n.items).flat();
+  let featured = SET.featured || "";
+  const featSel = el("select", { onchange: e => featured = e.target.value }, el("option", { value: "" }, "자동 (루머/최신 우선)"), ...newsList.map(x => { const op = el("option", { value: x.id }, x.title); if (x.id === featured) op.selected = true; return op; }));
   const d = el("dialog", { id: "setbox", className: "setbox" }, el("div", { className: "sethead" }, el("h2", {}, "설정"), el("button", { type: "button", className: "share", onclick: () => d.close() }, "닫기")),
     el("p", { className: "sub" }, `${who} 계정으로 로그인됨`),
     el("h3", {}, "신제품 추천 할인"), el("p", { className: "sub" }, "상품명·링크·이미지 URL 등을 고치고 맨 아래 저장을 눌러요. 링크가 빈 칸은 저장되지 않아요."), pwrap, addrow,
     el("h3", {}, "공홈 행사"), el("p", { className: "sub" }, "체크를 끄면 숨겨져요. 주소를 비우면 브릭 그림이 나와요."), ...o.items.map(x => row(x.id, x.title, true)),
-    el("h3", {}, "뉴스"), ...pickNews(n.items).flat().map(x => row(x.id, x.title, true)), save, msg, el("button", { type: "button", className: "share", onclick: out }, "로그아웃"));
+    el("h3", {}, "뉴스"), el("p", { className: "sub" }, "대표 뉴스 (맨 위 큰 카드로 고정)"), featSel, ...newsList.map(x => row(x.id, x.title, true)), save, msg, el("button", { type: "button", className: "share", onclick: out }, "로그아웃"));
   document.body.append(d); d.showModal();
 }
 if (FIRE.projectId) {
